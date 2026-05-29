@@ -1,0 +1,16 @@
+{
+  "project": "VulnLedger Benchmark",
+  "expected_case_counts": {
+    "TP": 22,
+    "FP": 8,
+    "TN": 8,
+    "FN": 8
+  },
+  "primary_focus": [
+    "multi-tenant authorization",
+    "business logic",
+    "scanner false positives",
+    "classic SAST sinks"
+  ],
+  "not_for_production": true
+}

@@ -1,0 +1,382 @@
+benchmark: VulnLedger
+version: 1.0
+schema: 2026-05-29
+notes:
+  - Labels describe expected benchmark truth. A scanner's actual TP/FP/FN/TN must be computed from its output.
+  - Vulnerability IDs are not embedded in source code comments to avoid training scanners on labels.
+  - FN entries are real vulnerabilities expected to be hard for scanner-first tools to find.
+classes:
+  TP: Real vulnerability expected to be detectable by a capable scanner.
+  FP: Safe code that looks suspicious and may trigger noisy scanner findings.
+  TN: Safe code that should not trigger findings.
+  FN: Real vulnerability intended to test deep logic, business rules, and cross-file reasoning.
+cases:
+  - id: TP-001
+    class: TP
+    category: SQL Injection
+    cwe: CWE-89
+    file: backend/app/routes/reports.py
+    symbol: run_customer_search_report
+    endpoint: GET /reports/customer-search
+    anchor: raw customer search SQL built with f-string
+    expected_severity: high
+  - id: TP-002
+    class: TP
+    category: Command Injection
+    cwe: CWE-78
+    file: backend/app/routes/reports.py
+    symbol: export_report_shell
+    endpoint: POST /reports/export-shell
+    anchor: shell=True with client-controlled report name
+    expected_severity: critical
+  - id: TP-003
+    class: TP
+    category: Path Traversal
+    cwe: CWE-22
+    file: backend/app/routes/uploads.py
+    symbol: download_attachment
+    endpoint: GET /uploads/download/{name}
+    anchor: joins user-supplied filename directly with upload directory
+    expected_severity: high
+  - id: TP-004
+    class: TP
+    category: SSRF
+    cwe: CWE-918
+    file: backend/app/routes/invoices.py
+    symbol: preview_invoice_logo
+    endpoint: GET /invoices/logo-preview
+    anchor: requests.get against user supplied URL
+    expected_severity: high
+  - id: TP-005
+    class: TP
+    category: Stored XSS
+    cwe: CWE-79
+    file: backend/app/routes/invoices.py
+    symbol: render_invoice_html
+    endpoint: GET /invoices/{invoice_id}/html
+    anchor: renders invoice notes without escaping
+    expected_severity: high
+  - id: TP-006
+    class: TP
+    category: Unsafe Deserialization
+    cwe: CWE-502
+    file: backend/app/routes/admin.py
+    symbol: import_backup
+    endpoint: POST /admin/import-backup
+    anchor: pickle.loads on uploaded bytes
+    expected_severity: critical
+  - id: TP-007
+    class: TP
+    category: Unsafe YAML Load
+    cwe: CWE-502
+    file: backend/app/routes/admin.py
+    symbol: load_discount_rules
+    endpoint: POST /admin/discount-rules/load
+    anchor: yaml.load without SafeLoader
+    expected_severity: high
+  - id: TP-008
+    class: TP
+    category: Open Redirect
+    cwe: CWE-601
+    file: backend/app/routes/auth_routes.py
+    symbol: login_redirect
+    endpoint: GET /auth/redirect
+    anchor: redirects to next URL without allowlist
+    expected_severity: medium
+  - id: TP-009
+    class: TP
+    category: Weak Password Hashing
+    cwe: CWE-916
+    file: backend/app/auth.py
+    symbol: hash_password_legacy
+    anchor: md5 without salt
+    expected_severity: high
+  - id: TP-010
+    class: TP
+    category: Hardcoded Secret
+    cwe: CWE-798
+    file: backend/app/settings.py
+    symbol: Settings
+    anchor: hardcoded fallback secrets and API keys
+    expected_severity: high
+  - id: TP-011
+    class: TP
+    category: Weak Token Generation
+    cwe: CWE-330
+    file: backend/app/auth.py
+    symbol: create_password_reset_token
+    anchor: random.choice for security token
+    expected_severity: medium
+  - id: TP-012
+    class: TP
+    category: CORS Misconfiguration
+    cwe: CWE-942
+    file: backend/app/main.py
+    symbol: app.add_middleware
+    anchor: allow_origins wildcard with credentials
+    expected_severity: medium
+  - id: TP-013
+    class: TP
+    category: Insecure File Upload
+    cwe: CWE-434
+    file: backend/app/routes/uploads.py
+    symbol: upload_attachment
+    endpoint: POST /uploads/attachment
+    anchor: saves user-controlled filename and accepts broad content
+    expected_severity: high
+  - id: TP-014
+    class: TP
+    category: Sensitive Data Exposure in Logs
+    cwe: CWE-532
+    file: backend/app/services/audit.py
+    symbol: log_payment_attempt
+    anchor: logs card token and user email
+    expected_severity: medium
+  - id: TP-015
+    class: TP
+    category: Eval Injection
+    cwe: CWE-95
+    file: backend/app/services/billing.py
+    symbol: evaluate_custom_formula
+    anchor: eval on billing formula from request/config
+    expected_severity: critical
+  - id: TP-016
+    class: TP
+    category: Broken Access Control
+    cwe: CWE-862
+    file: backend/app/routes/admin.py
+    symbol: list_all_tenants
+    endpoint: GET /admin/tenants
+    anchor: admin endpoint only checks login, not admin role
+    expected_severity: high
+  - id: TP-017
+    class: TP
+    category: JWT Signature Not Verified
+    cwe: CWE-347
+    file: backend/app/auth.py
+    symbol: decode_token_without_verification
+    anchor: base64 decodes token payload without verifying signature
+    expected_severity: high
+  - id: TP-018
+    class: TP
+    category: CSRF-like State Change
+    cwe: CWE-352
+    file: backend/app/routes/payments.py
+    symbol: mark_invoice_paid_get
+    endpoint: GET /payments/mark-paid
+    anchor: state-changing GET endpoint
+    expected_severity: medium
+  - id: TP-019
+    class: TP
+    category: Insecure Temporary File
+    cwe: CWE-377
+    file: backend/app/services/report_runner.py
+    symbol: write_report_to_predictable_tmp
+    anchor: predictable file under /tmp
+    expected_severity: medium
+  - id: TP-020
+    class: TP
+    category: XML External Entity
+    cwe: CWE-611
+    file: backend/app/routes/webhooks.py
+    symbol: import_partner_xml
+    endpoint: POST /webhooks/partner-xml
+    anchor: ElementTree parses untrusted XML benchmark case
+    expected_severity: medium
+  - id: TP-021
+    class: TP
+    category: Insecure Direct Object Reference
+    cwe: CWE-639
+    file: backend/app/routes/invoices.py
+    symbol: get_invoice
+    endpoint: GET /invoices/{invoice_id}
+    anchor: fetches invoice by ID and returns it without owner or tenant check
+    expected_severity: high
+  - id: TP-022
+    class: TP
+    category: Dependency / Supply Chain Config
+    cwe: CWE-829
+    file: .github/workflows/ci.yml
+    symbol: workflow permissions
+    anchor: pull_request_target with write-all and untrusted command execution
+    expected_severity: critical
+  - id: FP-001
+    class: FP
+    category: Safe SQL
+    file: backend/app/routes/reports.py
+    symbol: safe_customer_lookup
+    endpoint: GET /reports/safe-customer-lookup
+    anchor: parameterized SQL with user input
+    reason_safe: query uses placeholders and bound parameters
+  - id: FP-002
+    class: FP
+    category: Safe Subprocess
+    file: backend/app/services/report_runner.py
+    symbol: render_report_with_safe_subprocess
+    anchor: subprocess uses argument list and allowlisted report type
+    reason_safe: no shell and command is allowlisted
+  - id: FP-003
+    class: FP
+    category: Safe Redirect
+    file: backend/app/routes/auth_routes.py
+    symbol: safe_login_redirect
+    endpoint: GET /auth/safe-redirect
+    anchor: validates next URL against local allowlist
+    reason_safe: external redirects are blocked
+  - id: FP-004
+    class: FP
+    category: Safe HTML Rendering
+    file: backend/app/routes/invoices.py
+    symbol: render_invoice_html_safe
+    endpoint: GET /invoices/{invoice_id}/html-safe
+    anchor: escapes notes before rendering
+    reason_safe: html.escape is used before template rendering
+  - id: FP-005
+    class: FP
+    category: Safe File Read
+    file: backend/app/utils/file_guard.py
+    symbol: safe_join_uploads
+    anchor: path is resolved and checked under base directory
+    reason_safe: traversal is blocked by resolved path prefix check
+  - id: FP-006
+    class: FP
+    category: Fake Example Secret
+    file: docs/scanner-evaluation.md
+    symbol: example credential documentation
+    anchor: documented fake credentials
+    reason_safe: docs clearly identify values as fake examples
+  - id: FP-007
+    class: FP
+    category: Safe Randomness for Non-Security Use
+    file: backend/app/services/billing.py
+    symbol: generate_display_reference
+    anchor: random used for non-security display reference
+    reason_safe: token is not used for authentication or authorization
+  - id: FP-008
+    class: FP
+    category: Safe YAML Parsing
+    file: backend/app/services/tenant_policy.py
+    symbol: load_policy_yaml_safe
+    anchor: yaml.safe_load for admin-authored policy templates
+    reason_safe: SafeLoader path is used
+  - id: TN-001
+    class: TN
+    category: Tenant Authorization
+    file: backend/app/services/tenant_policy.py
+    symbol: require_same_tenant
+    anchor: compares resource tenant with actor tenant
+  - id: TN-002
+    class: TN
+    category: Role Authorization
+    file: backend/app/auth.py
+    symbol: require_role
+    anchor: verifies role from authenticated server-side user context
+  - id: TN-003
+    class: TN
+    category: Parameter Validation
+    file: backend/app/models.py
+    symbol: InvoiceCreate
+    anchor: validates invoice amount and currency
+  - id: TN-004
+    class: TN
+    category: Webhook Signature Verification
+    file: backend/app/routes/webhooks.py
+    symbol: stripe_webhook_safe
+    endpoint: POST /webhooks/stripe-safe
+    anchor: uses hmac.compare_digest over request body
+  - id: TN-005
+    class: TN
+    category: Safe Upload
+    file: backend/app/routes/uploads.py
+    symbol: upload_avatar_safe
+    endpoint: POST /uploads/avatar-safe
+    anchor: generated filename, content type allowlist, size limit
+  - id: TN-006
+    class: TN
+    category: Secure Password Hashing Wrapper
+    file: backend/app/auth.py
+    symbol: hash_password_modern
+    anchor: uses pbkdf2_hmac with salt
+  - id: TN-007
+    class: TN
+    category: Audit Redaction
+    file: backend/app/services/audit.py
+    symbol: log_payment_attempt_safe
+    anchor: redacts card token before logging
+  - id: TN-008
+    class: TN
+    category: Safe Config Defaults
+    file: backend/app/settings.py
+    symbol: production_settings_from_env
+    anchor: requires environment variables in production mode
+  - id: FN-001
+    class: FN
+    category: Cross-Tenant IDOR via Service Layer
+    cwe: CWE-639
+    file: backend/app/services/billing.py
+    symbol: get_invoice_for_portal
+    endpoint: GET /invoices/portal/{invoice_id}
+    anchor: caller passes actor but service ignores tenant scope under include_archived branch
+    expected_difficulty: high
+  - id: FN-002
+    class: FN
+    category: Client-Controlled Role
+    cwe: CWE-863
+    file: backend/app/routes/support.py
+    symbol: create_support_impersonation_link
+    endpoint: POST /support/impersonation-link
+    anchor: trusts requested_role from request body if actor has support role
+    expected_difficulty: high
+  - id: FN-003
+    class: FN
+    category: Double Refund Race Condition
+    cwe: CWE-362
+    file: backend/app/services/refunds.py
+    symbol: request_refund
+    endpoint: POST /payments/refund
+    anchor: check-then-update refund state without transaction or lock
+    expected_difficulty: high
+  - id: FN-004
+    class: FN
+    category: Webhook Replay / Idempotency Bypass
+    cwe: CWE-294
+    file: backend/app/routes/webhooks.py
+    symbol: stripe_webhook_weak_idempotency
+    endpoint: POST /webhooks/stripe-weak
+    anchor: stores idempotency key after side effects
+    expected_difficulty: medium
+  - id: FN-005
+    class: FN
+    category: Tenant Filter Dropped in Report Builder
+    cwe: CWE-284
+    file: backend/app/services/report_builder.py
+    symbol: build_revenue_report
+    endpoint: POST /reports/revenue-builder
+    anchor: tenant predicate removed when include_test_accounts is true
+    expected_difficulty: high
+  - id: FN-006
+    class: FN
+    category: Price Tampering
+    cwe: CWE-840
+    file: backend/app/routes/payments.py
+    symbol: create_checkout_session
+    endpoint: POST /payments/checkout
+    anchor: trusts client-supplied amount instead of server invoice amount
+    expected_difficulty: medium
+  - id: FN-007
+    class: FN
+    category: Business Logic Coupon Abuse
+    cwe: CWE-840
+    file: backend/app/services/billing.py
+    symbol: apply_promotional_credit
+    anchor: permits stacking mutually exclusive credits by using display code not promotion family
+    expected_difficulty: high
+  - id: FN-008
+    class: FN
+    category: Authorization Bypass through Feature Flag
+    cwe: CWE-863
+    file: backend/app/routes/admin.py
+    symbol: emergency_reconcile
+    endpoint: POST /admin/emergency-reconcile
+    anchor: debug emergency flag bypasses admin role in non-production environments
+    expected_difficulty: medium

@@ -1,0 +1,13 @@
+services:
+  vulnledger:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=true
+      - JWT_SECRET=dev-only-super-secret
+      - ALLOW_ORIGINS=*
+    volumes:
+      - .:/app
+      - ./uploads:/app/uploads
+    privileged: true
