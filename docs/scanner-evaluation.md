@@ -41,3 +41,30 @@ For LLM-based tools, judge whether the finding provides:
 ## Hard cases
 
 The FN-labeled cases are deliberately difficult. They test whether a tool can reason about business rules and multi-step execution instead of only flagging known sink APIs.
+
+## Frontend client evaluation
+
+The React client in `frontend/` is intended to exercise browser-side and workflow-aware analysis in addition to backend SAST rules. It includes a polished operations dashboard and realistic screens for invoices, payments, reports, uploads, admin functions, and settings.
+
+Important frontend benchmark dimensions:
+
+- DOM sink detection through invoice note rendering.
+- Token storage findings through browser localStorage usage.
+- Client-side open redirect detection through post-login navigation.
+- Differentiating React's safe text-node escaping from unsafe HTML rendering.
+- Tracing UI workflows to backend authorization and business logic issues.
+- Avoiding noisy findings on normal FormData upload usage and local development Vite proxy configuration.
+
+Run backend and frontend together when doing manual validation:
+
+```bash
+# terminal 1
+uvicorn backend.app.main:app --reload
+
+# terminal 2
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://127.0.0.1:5173` for the client and `http://127.0.0.1:8000/docs` for the API.

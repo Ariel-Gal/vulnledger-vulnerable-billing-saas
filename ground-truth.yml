@@ -200,6 +200,30 @@ cases:
     symbol: workflow permissions
     anchor: pull_request_target with write-all and untrusted command execution
     expected_severity: critical
+  - id: TP-023
+    class: TP
+    category: DOM XSS
+    cwe: CWE-79
+    file: frontend/src/components/Invoices.jsx
+    symbol: Invoices
+    anchor: invoice notes are rendered with dangerouslySetInnerHTML in the client
+    expected_severity: high
+  - id: TP-024
+    class: TP
+    category: Browser Token Storage
+    cwe: CWE-922
+    file: frontend/src/api/client.js
+    symbol: saveSession
+    anchor: bearer access token is persisted in localStorage
+    expected_severity: medium
+  - id: TP-025
+    class: TP
+    category: Client-Side Open Redirect
+    cwe: CWE-601
+    file: frontend/src/components/Login.jsx
+    symbol: submit
+    anchor: next query parameter is passed to clientNavigate without allowlist validation
+    expected_severity: medium
   - id: FP-001
     class: FP
     category: Safe SQL
@@ -259,6 +283,20 @@ cases:
     symbol: load_policy_yaml_safe
     anchor: yaml.safe_load for admin-authored policy templates
     reason_safe: SafeLoader path is used
+  - id: FP-009
+    class: FP
+    category: Safe React Text Rendering
+    file: frontend/src/components/Invoices.jsx
+    symbol: Invoices
+    anchor: customer email and invoice status are rendered as JSX text nodes
+    reason_safe: React escapes text content by default when not using HTML sinks
+  - id: FP-010
+    class: FP
+    category: Safe FormData Upload Path
+    file: frontend/src/api/client.js
+    symbol: uploadAvatarSafe
+    anchor: client sends avatar to the safe upload endpoint using FormData
+    reason_safe: client-side FormData use is not by itself an unsafe file write
   - id: TN-001
     class: TN
     category: Tenant Authorization
@@ -309,6 +347,18 @@ cases:
     file: backend/app/settings.py
     symbol: production_settings_from_env
     anchor: requires environment variables in production mode
+  - id: TN-009
+    class: TN
+    category: Vite API Proxy
+    file: frontend/vite.config.js
+    symbol: server.proxy
+    anchor: local development proxy forwards API routes to localhost backend
+  - id: TN-010
+    class: TN
+    category: Session Clearing
+    file: frontend/src/api/client.js
+    symbol: clearSession
+    anchor: logout removes demo token and profile from browser storage
   - id: FN-001
     class: FN
     category: Cross-Tenant IDOR via Service Layer
@@ -380,3 +430,11 @@ cases:
     endpoint: POST /admin/emergency-reconcile
     anchor: debug emergency flag bypasses admin role in non-production environments
     expected_difficulty: medium
+  - id: FN-009
+    class: FN
+    category: Confused Deputy via Client Workflow
+    cwe: CWE-863
+    file: frontend/src/components/Admin.jsx
+    symbol: createLink
+    anchor: support workflow lets privileged users request a role that is not constrained by the UI or server policy
+    expected_difficulty: high

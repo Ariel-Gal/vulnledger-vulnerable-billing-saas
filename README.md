@@ -25,7 +25,7 @@ The actual TP/FP/TN/FN of a scanner must be measured by comparing scanner output
 - FastAPI-style backend
 - SQLite-compatible SQL
 - Docker and GitHub Actions examples
-- Simple frontend assets
+- Realistic React/Vite client application
 - Seed scripts and tests
 
 The app is intentionally small enough to run locally but large enough to stress context retrieval, call graph reasoning, endpoint mapping, tenant isolation checks, and false-positive handling.
@@ -55,6 +55,10 @@ vulnledger-benchmark/
       static/
     tests/
   frontend/
+    src/
+      components/
+      api/
+      data/
   scripts/
   infra/
   docs/
@@ -73,7 +77,53 @@ python scripts/seed_data.py
 uvicorn backend.app.main:app --reload
 ```
 
+Run the React client in a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the client at `http://127.0.0.1:5173` and the backend API docs at `http://127.0.0.1:8000/docs`. The Vite dev server proxies API calls to the FastAPI backend.
+
+You can also run both services with Docker Compose:
+
+```bash
+docker compose up --build
+```
+
 Do not expose this service to a network. It contains intentionally unsafe endpoints, weak secrets, debug settings, unsafe parsing, missing authorization checks, and dangerous file handling.
+
+
+
+## Demo login accounts
+
+After running `python scripts/seed_data.py`, use one of these seeded accounts in the web client or API docs:
+
+| Email | Password | Role | Tenant |
+|---|---|---|---|
+| `alice@acme.example` | `password123` | `admin` | Acme Corp |
+| `bob@acme.example` | `password123` | `billing` | Acme Corp |
+| `eve@globex.example` | `password123` | `billing` | Globex Ltd |
+| `sam@support.example` | `password123` | `support` | Initech |
+
+See [`docs/getting-started.md`](docs/getting-started.md) for a full run guide and manual walkthrough.
+
+## Frontend client
+
+The `frontend/` directory contains a realistic SaaS operations console rather than a toy page. It includes:
+
+- Login screen with seeded demo accounts
+- Revenue dashboard and activity feed
+- Invoice list, invoice editor, raw HTML preview, and logo preview workflow
+- Payment checkout, mark-paid, and refund forms
+- Report search/export screens
+- Attachment upload and download workflow
+- Admin tenant, discount-rule, and support impersonation tools
+- Settings page with local browser state
+
+The client intentionally includes a mix of unsafe, safe, and ambiguous patterns so scanners can evaluate frontend rules, API call tracing, DOM sink detection, local storage findings, open redirect detection, and false-positive handling.
 
 ## How to use this benchmark
 

@@ -11,3 +11,17 @@ services:
       - .:/app
       - ./uploads:/app/uploads
     privileged: true
+
+  vulnledger-client:
+    image: node:22-alpine
+    working_dir: /app/frontend
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE=http://127.0.0.1:8000
+      - VITE_BRAND_ENV=demo
+    volumes:
+      - .:/app
+    depends_on:
+      - vulnledger

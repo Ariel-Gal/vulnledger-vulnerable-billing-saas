@@ -1,15 +1,20 @@
 {
-  "name": "vulnledger-frontend",
-  "version": "1.0.0",
+  "name": "vulnledger-client",
+  "version": "1.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "echo building benchmark frontend",
-    "test": "echo no frontend tests configured"
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "echo \"frontend benchmark has no automated tests configured\""
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",
     "vite": "latest",
     "react": "latest",
-    "react-dom": "latest"
-  }
+    "react-dom": "latest",
+    "lucide-react": "latest"
+  },
+  "devDependencies": {}
 }
